@@ -27,8 +27,8 @@
         <TableView fx:id="userTable" HBox.hgrow="ALWAYS">
             <placeholder><Label text = "No users yet"/></placeholder>
             <columns>
-                <TableColumn sortable = "false" fx:id="idColumn" text = "id" prefWidth="50"/>
-                <TableColumn sortable = "false" fx:id="usernameColumn" text = "username" prefWidth="50"/>
+                <TableColumn sortable = "false" fx:id="idColumn" text = "id" prefWidth="30"/>
+                <TableColumn sortable = "false" fx:id="usernameColumn" text = "username" prefWidth="30"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -50,7 +50,19 @@
                 </HBox>
                 <TableView fx:id="friendrequestTable" VBox.vgrow="ALWAYS">
                     <placeholder><Label text="No friend requests to display"/></placeholder>
+                    <columns>
+                        <TableColumn sortable="false" fx:id="requestnameColumn" text = "username"/>
+                        <TableColumn sortable="false" fx:id="stateColumn" text = "state"/>
+                        <TableColumn sortable="false" fx:id="dateColumn" text="date" />
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/> </columnResizePolicy>
                 </TableView>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="acceptRequest" text="Accept" onAction="#onAccept"/>
+                    <Button fx:id="rejectRequest" text="Reject" onAction="#onReject"/>
+                    <TextField fx:id="addFriendId" promptText="Id of friend to add"/>
+                    <Button fx:id="addFriend" text="Add Friend" onAction="#onAddFriend"/>
+                </HBox>
             </VBox>
         </HBox>
     </center>

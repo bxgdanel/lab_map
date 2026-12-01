@@ -10,7 +10,7 @@ public class UserValidator implements Validator<User>{
         StringBuilder err = new StringBuilder();
         if(obj.getId() != null && obj.getId()<0)
             err.append("Id-ul trebuie sa fie pozitiv");
-        if(obj.getUserName().trim().isEmpty())
+        if(obj.getUserName() == null || obj.getUserName().trim().isEmpty())
             err.append("Username-ul nu poate sa fie gol.");
         if(!err.isEmpty())
             throw new ValidationException(err.toString());

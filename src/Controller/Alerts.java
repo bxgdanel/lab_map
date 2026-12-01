@@ -8,6 +8,9 @@ import javafx.stage.Window;
 
 import java.util.Optional;
 
+/**
+ * Alerts to communicate the effect of an operation to the user
+ */
 final class Alerts {
     private Alerts() {}
 

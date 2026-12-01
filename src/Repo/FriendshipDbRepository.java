@@ -83,7 +83,7 @@ public class FriendshipDbRepository implements FriendshipPagingRepo {
            }
 
        } catch (SQLException e) {
-           throw new RuntimeException(e);
+           throw new RepoException("Error: " + e.getMessage(),e);
        }
         return map;
     }

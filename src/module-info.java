@@ -17,6 +17,5 @@ module SocialMedia {
     exports Service;
     exports Validari;
     exports paging;
-    exports Ui;
     exports utils.observer;
 }

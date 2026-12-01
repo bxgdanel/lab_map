@@ -1,6 +1,7 @@
 package Controller;
 
 import Domain.User;
+import Exceptions.RepoException;
 import Exceptions.ValidationException;
 import Service.Service;
 import javafx.fxml.FXML;
@@ -11,7 +12,12 @@ public class UserFormController {
     User user;
     @FXML
     private TextField usernameField;
-    private boolean saved;
+
+    /**
+     * setter for the service
+     * @param service
+     * @param user
+     */
     public void setService(Service service,User user){
         this.service = service;
         this.user = user;
@@ -20,9 +26,9 @@ public class UserFormController {
         }
     }
 
-    public boolean isSaved() {
-        return saved;
-    }
+    /**
+     * Handles the saving process
+      */
     @FXML
     private void onSave(){
         User result;
@@ -30,21 +36,25 @@ public class UserFormController {
             result = user == null
                     ? service.AddUser(usernameField.getText().trim())
                     : service.updateUser(user.getId(), usernameField.getText().trim());
-        }catch(ValidationException e){
+        }catch(ValidationException | RepoException | IllegalArgumentException e){
             Alerts.error(usernameField,"Save failed","Error while saving the user: " + e.getMessage());
             return;
-        }catch(RuntimeException e) {
-            Alerts.error(usernameField, "Save failed", "Error while saving the user: " + e.getMessage());
-            return;
         }
-        saved = true;
         Alerts.info(usernameField,user == null ? "User saved" : "User updated","With id: " + result.getId());
         close();
     }
+
+    /**
+     * Handles the cancel process
+     */
     @FXML
     private void onCancel(){
         close();
     }
+
+    /**
+     * Closes the form
+     */
     private void close(){
         ((Stage) usernameField.getScene().getWindow()).close();
     }

@@ -1,8 +1,6 @@
 package Service;
 
-import Domain.Friendship;
-import Domain.Tuple;
-import Domain.User;
+import Domain.*;
 import Exceptions.RepoException;
 import Repo.Repo;
 import Repo.CriteriiUtilizator;
@@ -10,6 +8,7 @@ import paging.Page;
 import Repo.PagingRepository;
 import paging.PageRequest;
 import Repo.FriendshipPagingRepo;
+import Repo.FriendRequestRepo;
 import utils.observer.Observable;
 
 import java.time.LocalDateTime;
@@ -19,18 +18,79 @@ import java.util.stream.Stream;
 
 import static Repo.CriteriiUtilizator.hasFriends;
 import static Repo.CriteriiUtilizator.hasLastName;
+import static java.lang.Math.max;
+import static java.lang.Math.min;
 
 
 public class Service extends Observable {
     Repo<Long,User> userRepo;
     Repo<Tuple<Long,Long>,Friendship> friendshipRepo;
+    FriendRequestRepo friendRequestRepo;
     public int pageSize;
-    public Service(Repo<Long,User> userRepo, Repo<Tuple<Long,Long>,Friendship> friendshipRepo,int ps) {
+    public Service(Repo<Long,User> userRepo, Repo<Tuple<Long,Long>,Friendship> friendshipRepo,int ps,FriendRequestRepo frr) {
         this.userRepo = userRepo;
         this.friendshipRepo = friendshipRepo;
         this.pageSize = ps;
+        this.friendRequestRepo = frr;
     }
 
+    /**
+     * Sends a friend request
+     * @param from - id of sender
+     * @param to - id of receiver
+     */
+    public void sendRequest(Long from,Long to){
+        if(from.equals(to))
+            throw new IllegalArgumentException("From has to be different from To");
+        if(userRepo.getById(from) == null || userRepo.getById(to) == null)
+            throw new IllegalArgumentException("One of the users does not exist");
+        if(friendshipRepo.getById(new Tuple<>(min(from,to),max(from,to))) != null)
+            throw new IllegalArgumentException("These users are already friends");
+        if(friendRequestRepo.existsPendingBetween(from,to))
+            throw new IllegalArgumentException("There is a pending request between the two users");
+        friendRequestRepo.add(new FriendshipRequest(from,to, RequestState.PENDING,LocalDateTime.now()));
+        notifyObservers();
+    }
+
+    /**
+     * responds to a friend request
+     * @param reqId - request id
+     * @param respId - id of the person responding
+     * @param approve - wether a request is approved or not
+     */
+    public void respond(Long reqId, Long respId, boolean approve){
+        FriendshipRequest req = friendRequestRepo.getById(reqId);
+        if(req == null)
+            throw new IllegalArgumentException("There is no friendship request with the given id");
+        if(req.getTo().equals(respId))
+            if(req.getState() == RequestState.PENDING)
+                if(approve){
+                    friendshipRepo.add(new Friendship(min(req.getFrom(),req.getTo()),max(req.getFrom(),req.getTo())));
+                    req.setState(RequestState.APPROVED);
+                    friendRequestRepo.update(reqId,req);
+                    notifyObservers();
+                }
+                else{
+                    req.setState(RequestState.REJECTED);
+                    friendRequestRepo.update(reqId,req);
+                    notifyObservers();
+                }
+                else{
+                    throw new IllegalArgumentException("Request is not pending");
+            }
+                else{
+                    throw new IllegalArgumentException("This is not your request");
+        }
+    }
+
+    /**
+     *
+     * @param userId - id of user whose pending requests to get
+     * @return a list of all pending friendship requests
+     */
+    public List<FriendshipRequest> getPendingRequestsFor(Long userId){
+        return friendRequestRepo.findPendingFor(userId);
+    }
     /**
      * Gets users using paging
      * @param pageNumber - number of the page to get
@@ -41,10 +101,17 @@ public class Service extends Observable {
             return paging.findAllOnPage(new PageRequest(pageNumber,pageSize));
         throw new UnsupportedOperationException("Paginarea este disponibila doar pentru repository.type = DATABASE");
     }
+
+    /**
+     * Updtates a user
+     * @param id - id of the user to be updated
+     * @param newUsername - the new username
+     * @return the new user
+     */
     public User updateUser(Long id,String newUsername){
         User u = userRepo.update(id,new User(newUsername));
         if(u != null){u.setId(id);notifyObservers(); return u;}
-        return null;
+        throw new IllegalArgumentException("Update failed");
     }
     /**
      * Gets friends of user using paging
@@ -89,8 +156,8 @@ public class Service extends Observable {
      */
     public User RemoveUser(Long id){
         List<Friendship> toDelete = friendshipRepo.getAll().values().stream().filter(friendship ->
-                friendship.getUid1() == id ||
-                friendship.getUid2() == id).collect(Collectors.toList());
+                friendship.getUid1().equals(id) ||
+                friendship.getUid2().equals(id)).collect(Collectors.toList());
         toDelete.forEach(f->friendshipRepo.remove(f.getId()));
         User aux = userRepo.remove(id);
         notifyObservers();
@@ -105,7 +172,7 @@ public class Service extends Observable {
     public List<User> getFriendsOfUser(Long uid){
         userRepo.getById(uid);
         return friendshipRepo.getAll().values().stream().filter(f-> f.getUid1() == uid || f.getUid2()==uid)
-                .map(f-> f.getUid1() == uid ? f.getUid2() : f.getUid1())
+                .map(f-> f.getUid1().equals(uid) ? f.getUid2() : f.getUid1())
                 .map(userRepo::getById)
                 .collect(Collectors.toList());
     }
@@ -199,7 +266,7 @@ public class Service extends Observable {
      * @return the friendship that was deleted from the repo
      */
     public Friendship RemoveFriendship(Long uid1, Long uid2) {
-        Tuple<Long,Long> id = new Tuple<>(Math.min(uid1,uid2), Math.max(uid1,uid2));
+        Tuple<Long,Long> id = new Tuple<>(min(uid1,uid2), max(uid1,uid2));
         Friendship f = friendshipRepo.remove(id);
         if (f == null) throw new RepoException("Prietenia dintre acesti utilizatori nu exista!");
         return f;
@@ -243,5 +310,14 @@ public class Service extends Observable {
      */
     public Optional<User> findUser(Long id){
         return Optional.ofNullable(userRepo.getAll().get(id));
+    }
+
+    /**
+     * Finds the user with the specified id
+     * @param id
+     * @return
+     */
+    public User findById(Long id){
+        return userRepo.getById(id);
     }
 }

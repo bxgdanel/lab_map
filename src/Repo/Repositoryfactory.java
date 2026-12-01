@@ -1,9 +1,6 @@
 package Repo;
 
-import Domain.Entity;
-import Domain.Friendship;
-import Domain.Tuple;
-import Domain.User;
+import Domain.*;
 import Exceptions.RepoException;
 import Validari.Validator;
 
@@ -22,20 +19,21 @@ public class Repositoryfactory {
     private final RepositoryType repoType;
     private final Map<RepositoryType, Function<Validator<User>,Repo<Long,User>>> userRepoMap = new EnumMap<>(RepositoryType.class);
     private final Map<RepositoryType, Function<Validator<Friendship>,Repo<Tuple<Long,Long>,Friendship>>> friendshipRepoMap = new EnumMap<>(RepositoryType.class);
+    private final Map<RepositoryType, Function<Validator<FriendshipRequest>,FriendRequestRepo>> friendshipRequestRepoMap = new EnumMap<>(RepositoryType.class);
     public Repositoryfactory() {
         try(InputStream input = Repositoryfactory.class.getResourceAsStream(CONFIG_PATH)){
             if(input == null)
                 throw new IllegalArgumentException("Nu s-a gasit" + CONFIG_PATH + "in classpath");
             props.load(input);
         }catch (IOException e){
-            throw new RuntimeException("Nu s-a putut incarca fisierul de properties" + CONFIG_PATH,e);
+            throw new RepoException("Nu s-a putut incarca fisierul de properties" + CONFIG_PATH,e);
         }
 
         String typeStr = getRequiredProperty("repository.type");
         try{
             this.repoType = RepositoryType.valueOf(typeStr.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Valoare nerecunoscuta pentru repository type" + typeStr,e);
+            throw new RepoException("Valoare nerecunoscuta pentru repository type" + typeStr,e);
         }
         userRepoMap.put(RepositoryType.MEMORY,MemoryRepo::new);
         userRepoMap.put(RepositoryType.FILE,val-> new UserFileRepository(val,getRequiredProperty("file.users")));
@@ -54,6 +52,14 @@ public class Repositoryfactory {
                 getRequiredProperty("db.password")
         ));
 
+        friendshipRequestRepoMap.put(RepositoryType.DATABASE,val-> new FriendRequestDbRepository(
+                val,
+                getRequiredProperty("db.url"),
+                getRequiredProperty("db.user"),
+                getRequiredProperty("db.password")
+        ));
+        friendshipRequestRepoMap.put(RepositoryType.MEMORY,x->{throw new IllegalArgumentException("Friendship requests only work in db repo!");});
+        friendshipRequestRepoMap.put(RepositoryType.FILE,x->{throw new IllegalArgumentException("Friendship requests only work in db repo!");});
     }
 
     /**
@@ -101,6 +107,19 @@ public class Repositoryfactory {
         if(mapper == null)  throw new IllegalArgumentException("Tip invalid"+repoType);
 
         Supplier<Repo<Tuple<Long,Long>,Friendship>> supplier = () -> mapper.apply(val);
+        return supplier.get();
+    }
+
+    /**
+     * Creates a friendship request repository based on the config
+     * @param val - validator
+     * @return
+     */
+    public FriendRequestRepo createFriendshipRequestRepository(Validator<FriendshipRequest> val){
+        var mapper =friendshipRequestRepoMap.get(repoType);
+        if(mapper == null)  throw new IllegalArgumentException("Tip invalid"+repoType);
+
+        Supplier<FriendRequestRepo> supplier = () -> mapper.apply(val);
         return supplier.get();
     }
 }

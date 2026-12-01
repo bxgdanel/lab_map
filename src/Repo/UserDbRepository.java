@@ -31,6 +31,7 @@ public class UserDbRepository implements PagingRepository<Long,User> {
      */
     @Override
     public User update(Long id,User newUser){
+        validator.valid(newUser);
         String sql = "UPDATE users set username = ? where id = ?";
         try( Connection con = DriverManager.getConnection(url,user,password);
             PreparedStatement up = con.prepareStatement(sql);
@@ -96,7 +97,7 @@ public class UserDbRepository implements PagingRepository<Long,User> {
                 m.put(id,u);
             }
        } catch (SQLException e) {
-           throw new RuntimeException(e);
+           throw new RepoException("Eroare repo",e);
        }
        return m;
     }
