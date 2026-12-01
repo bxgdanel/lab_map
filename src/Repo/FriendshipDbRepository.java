@@ -158,4 +158,9 @@ public class FriendshipDbRepository implements FriendshipPagingRepo {
         return found;
     }
 
+    @Override
+    public Friendship update(Tuple<Long, Long> longLongTuple, Friendship newE) {
+        return null;
+    }
+
 }

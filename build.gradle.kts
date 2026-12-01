@@ -15,7 +15,7 @@ javafx{
     modules = listOf("javafx.controls", "javafx.fxml")
 }
 application{
-    mainClass.set("main.MainApp")
+    mainClass.set("main.StartApplication")
 }
 sourceSets {
     main {
@@ -23,7 +23,7 @@ sourceSets {
             setSrcDirs(listOf("src"))
         }
         resources {
-            setSrcDirs(listOf("src"))
+            setSrcDirs(listOf("src/main/resources"))
         }
     }
 }

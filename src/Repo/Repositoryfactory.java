@@ -17,13 +17,15 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class Repositoryfactory {
-    private static final String CONFIG_PATH = "src/main/resources/config.properties";
+    private static final String CONFIG_PATH = "/config.properties";
     private final Properties props = new Properties();
     private final RepositoryType repoType;
     private final Map<RepositoryType, Function<Validator<User>,Repo<Long,User>>> userRepoMap = new EnumMap<>(RepositoryType.class);
     private final Map<RepositoryType, Function<Validator<Friendship>,Repo<Tuple<Long,Long>,Friendship>>> friendshipRepoMap = new EnumMap<>(RepositoryType.class);
     public Repositoryfactory() {
-        try(InputStream input = new FileInputStream(CONFIG_PATH)){
+        try(InputStream input = Repositoryfactory.class.getResourceAsStream(CONFIG_PATH)){
+            if(input == null)
+                throw new IllegalArgumentException("Nu s-a gasit" + CONFIG_PATH + "in classpath");
             props.load(input);
         }catch (IOException e){
             throw new RuntimeException("Nu s-a putut incarca fisierul de properties" + CONFIG_PATH,e);

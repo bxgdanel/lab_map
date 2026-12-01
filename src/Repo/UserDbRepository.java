@@ -24,6 +24,29 @@ public class UserDbRepository implements PagingRepository<Long,User> {
     }
 
     /**
+     *
+     * @param id - id of the user
+     * @param newUser - the new user
+     * @return newUser if the update was succesful, null otherwise
+     */
+    @Override
+    public User update(Long id,User newUser){
+        String sql = "UPDATE users set username = ? where id = ?";
+        try( Connection con = DriverManager.getConnection(url,user,password);
+            PreparedStatement up = con.prepareStatement(sql);
+        ){
+            up.setString(1,newUser.getUserName());
+            up.setLong(2,id);
+            int randuri = up.executeUpdate();
+            if(randuri>0)
+                return newUser;
+            else
+                return null;
+        } catch (SQLException e) {
+            throw new RepoException("Eroare la update",e);
+        }
+    }
+    /**
      * Finds users using paging
      * @param pr - a page request
      * @return - a page containing users

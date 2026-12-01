@@ -38,4 +38,5 @@ public interface Repo<ID,E extends Entity> {
     default List<E> findAll(Predicate<E> filter){
         return getAll().values().stream().filter(filter).collect(Collectors.toList());
     }
+    public E update(ID id,E newE);
 }

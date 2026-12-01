@@ -10,6 +10,8 @@ import paging.Page;
 import Repo.PagingRepository;
 import paging.PageRequest;
 import Repo.FriendshipPagingRepo;
+import utils.observer.Observable;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -19,35 +21,38 @@ import static Repo.CriteriiUtilizator.hasFriends;
 import static Repo.CriteriiUtilizator.hasLastName;
 
 
-public class Service {
+public class Service extends Observable {
     Repo<Long,User> userRepo;
     Repo<Tuple<Long,Long>,Friendship> friendshipRepo;
-
-    public Service(Repo<Long,User> userRepo, Repo<Tuple<Long,Long>,Friendship> friendshipRepo) {
+    public int pageSize;
+    public Service(Repo<Long,User> userRepo, Repo<Tuple<Long,Long>,Friendship> friendshipRepo,int ps) {
         this.userRepo = userRepo;
         this.friendshipRepo = friendshipRepo;
+        this.pageSize = ps;
     }
 
     /**
      * Gets users using paging
      * @param pageNumber - number of the page to get
-     * @param pageSize - page size
      * @return - a page containing users
      */
-    public Page<User> getUsersPage(int pageNumber, int pageSize){
+    public Page<User> getUsersPage(int pageNumber){
         if(userRepo instanceof PagingRepository<Long,User> paging)
             return paging.findAllOnPage(new PageRequest(pageNumber,pageSize));
         throw new UnsupportedOperationException("Paginarea este disponibila doar pentru repository.type = DATABASE");
     }
-
+    public User updateUser(Long id,String newUsername){
+        User u = userRepo.update(id,new User(newUsername));
+        if(u != null){notifyObservers(); return u;}
+        return null;
+    }
     /**
      * Gets friends of user using paging
      * @param uid - id of user to get friends of
      * @param pageNumber - number of the page to get
-     * @param pageSize - page size
      * @return - a page containing users
      */
-    public Page<User> getFriendsPage(Long uid,int pageNumber,int pageSize){
+    public Page<User> getFriendsPage(Long uid,int pageNumber){
         if(friendshipRepo instanceof FriendshipPagingRepo paging)
             return paging.findFriendsOnPage(uid,new PageRequest(pageNumber,pageSize));
         throw new UnsupportedOperationException("Paginarea este disponibila doar pentru repository.type = DATABASE");
@@ -58,6 +63,7 @@ public class Service {
      */
     public User AddUser(String username){
         User aux = new User(username);
+        notifyObservers();
          return userRepo.add(aux);
     }
 
@@ -85,6 +91,7 @@ public class Service {
                 friendship.getUid1() == id ||
                 friendship.getUid2() == id).collect(Collectors.toList());
         toDelete.forEach(f->friendshipRepo.remove(f.getId()));
+        notifyObservers();
         return userRepo.remove(id);
     }
 

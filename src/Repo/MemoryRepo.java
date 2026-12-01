@@ -51,4 +51,9 @@ public class MemoryRepo<ID,E extends Entity<ID>> implements Repo<ID,E> {
         return obj;
     }
 
+    @Override
+    public E update(ID id, E newE) {
+        return null;
+    }
+
 }
