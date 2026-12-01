@@ -108,7 +108,7 @@ public class FriendshipDbRepository implements FriendshipPagingRepo {
             return f;
         }
     } catch (SQLException e) {
-        throw new RuntimeException(e);
+        throw new RepoException("Eroare sql: " + e.getMessage(),e);
     }
         return null;
     }
@@ -132,7 +132,7 @@ public class FriendshipDbRepository implements FriendshipPagingRepo {
                 obj.setId(new Tuple<Long,Long>(keys.getLong("id1"), keys.getLong("id2")));
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RepoException("Eroare la sql: "+ e.getMessage(),e);
         }
         return obj;
     }
