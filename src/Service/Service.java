@@ -43,7 +43,7 @@ public class Service extends Observable {
     }
     public User updateUser(Long id,String newUsername){
         User u = userRepo.update(id,new User(newUsername));
-        if(u != null){notifyObservers(); return u;}
+        if(u != null){u.setId(id);notifyObservers(); return u;}
         return null;
     }
     /**
@@ -63,8 +63,9 @@ public class Service extends Observable {
      */
     public User AddUser(String username){
         User aux = new User(username);
+        aux = userRepo.add(aux);
         notifyObservers();
-         return userRepo.add(aux);
+         return aux;
     }
 
     /**
@@ -91,8 +92,9 @@ public class Service extends Observable {
                 friendship.getUid1() == id ||
                 friendship.getUid2() == id).collect(Collectors.toList());
         toDelete.forEach(f->friendshipRepo.remove(f.getId()));
+        User aux = userRepo.remove(id);
         notifyObservers();
-        return userRepo.remove(id);
+        return aux;
     }
 
     /**

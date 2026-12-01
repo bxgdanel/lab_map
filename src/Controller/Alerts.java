@@ -14,7 +14,7 @@ final class Alerts {
     static Optional<ButtonType> show(Node owner, Alert.AlertType type, String header, String message, ButtonType... buttons) {
         Alert alert = new Alert(type, message, buttons);
         alert.setHeaderText(header);
-        alert.getDialogPane().getStylesheets().add(Alerts.class.getResource("/style.css").toExternalForm());
+        alert.getDialogPane().getStylesheets().add(Alerts.class.getResource("/views/style.css").toExternalForm());
         Window window = owner.getScene() == null ? null : owner.getScene().getWindow();
         if (window != null) {
             alert.initOwner(window);

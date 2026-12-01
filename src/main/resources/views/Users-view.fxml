@@ -10,9 +10,21 @@
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="Controller.UserController"
+            stylesheets="@style.css"
             prefHeight="400.0" prefWidth="600.0">
+    <top>
+        <HBox spacing = "10" alignment="CENTER_LEFT">
+            <padding><Insets bottom="16"/></padding>
+            <Label text="Users Management" styleClass="title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="+ Add User" styleClass="primary" onAction="#onAdd"/>
+            <Button fx:id="updateButton" text="Edit" styleClass="primary" onAction="#onEdit"/>
+            <Button fx:id="deleteButton" text="Delete" styleClass="danger" onAction="#onDelete"/>
+        </HBox>
+    </top>
     <center>
-        <TableView fx:id="userTable">
+        <HBox>
+        <TableView fx:id="userTable" HBox.hgrow="ALWAYS">
             <placeholder><Label text = "No users yet"/></placeholder>
             <columns>
                 <TableColumn sortable = "false" fx:id="idColumn" text = "id" prefWidth="50"/>
@@ -22,6 +34,25 @@
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
             </columnResizePolicy>
         </TableView>
+            <VBox>
+               <TableView fx:id="friendshipTable" VBox.vgrow="ALWAYS">
+                   <placeholder><Label text="No friendships to display"/></placeholder>
+                   <columns>
+                       <TableColumn sortable = "false" fx:id="friendidColumn" text = "id"/>
+                       <TableColumn sortable = "false" fx:id="friendusernameColumn" text = "username"/>
+                   </columns>
+                   <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/> </columnResizePolicy>
+               </TableView>
+                <HBox spacing ="10" alignment="CENTER_LEFT">
+                    <Label fx:id="friendPageLabel"/>
+                    <Button fx:id="friendPrev" text="Prev" onAction="#onFriendPrev"/>
+                    <Button fx:id="friendNext" text="Next" onAction="#onFriendNext"/>
+                </HBox>
+                <TableView fx:id="friendrequestTable" VBox.vgrow="ALWAYS">
+                    <placeholder><Label text="No friend requests to display"/></placeholder>
+                </TableView>
+            </VBox>
+        </HBox>
     </center>
      <bottom>
         <HBox spacing="10" alignment="CENTER_LEFT">

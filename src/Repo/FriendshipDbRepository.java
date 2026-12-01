@@ -58,7 +58,7 @@ public class FriendshipDbRepository implements FriendshipPagingRepo {
                 }
             }
         }
-        return new Page<>(items, total);
+        return new Page<>(items, total, pr.pageSize());
         }catch (SQLException e) {
             throw new RepoException("Eroare la paginarea prieteniei: " + e.getMessage(),e);
         }

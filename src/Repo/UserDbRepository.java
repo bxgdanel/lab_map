@@ -74,7 +74,7 @@ public class UserDbRepository implements PagingRepository<Long,User> {
                     }
                 }
             }
-            return new Page<>(items,total);
+            return new Page<>(items,total,pr.pageSize());
         } catch (SQLException e) {
             throw new RepoException("Eroare la paginare" + e.getMessage(),e);
         }
